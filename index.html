@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Futuristic Profile — M. Nayaka Alfino</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06060b;
+    --card:#0b0b11aa;
+    --glass: rgba(255,255,255,0.03);
+    --neon1: #00f5ff;
+    --neon2: #7d5eff;
+    --muted: #9fb7ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(45,10,120,0.10), transparent),
+                radial-gradient(700px 400px at 90% 80%, rgba(0,140,200,0.06), transparent),
+                var(--bg);
+    color:#eaf6ff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow:hidden;
+  }
+
+  /* Layout */
+  .wrap { position:relative; width:100vw; height:100vh; display:flex; gap:28px; padding:28px; align-items:flex-start; }
+  .left {
+    width:360px; min-width:260px;
+    display:flex; flex-direction:column; gap:18px;
+    z-index:20;
+  }
+  .right { flex:1; height:100%; position:relative; overflow:auto; padding:18px; }
+
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:16px;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 18px 40px rgba(10,6,30,0.6);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Profile */
+  .profile-area { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; padding:22px 16px; }
+  .avatar {
+    width:160px; height:160px; border-radius:50%;
+    border:4px solid rgba(125,94,255,0.18);
+    background: linear-gradient(180deg,#06060b,#0b0520);
+    display:grid; place-items:center; overflow:hidden;
+    box-shadow: 0 18px 60px rgba(70,40,200,0.12), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+  .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  .name { font-family: 'Orbitron', sans-serif; font-weight:700; font-size:20px; color: #ecf6ff; letter-spacing:0.6px; }
+  .role { color:var(--muted); font-size:13px; }
+
+  .meta-row { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; justify-content:center; }
+  .chip { padding:6px 10px; border-radius:10px; background: rgba(255,255,255,0.012); border:1px solid rgba(255,255,255,0.02); font-size:12px; color:var(--muted); }
+
+  /* Nav buttons */
+  .nav-buttons { display:flex; gap:8px; justify-content:center; margin-top:8px; }
+  .btn { background:linear-gradient(90deg,var(--neon2),var(--neon1)); color:#020617; border:none; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700; box-shadow: 0 10px 36px rgba(80,60,255,0.12); }
+  .ghost { background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); padding:8px 12px; border-radius:10px; cursor:pointer; }
+
+  /* right columns / sections */
+  .section { margin-bottom:18px; border-radius:12px; overflow:hidden; }
+  .section .head { display:flex; align-items:center; gap:12px; padding:14px; background:linear-gradient(90deg, rgba(125,94,255,0.06), rgba(0,245,255,0.03)); border-bottom:1px solid rgba(255,255,255,0.02); }
+  .section h2 { margin:0; font-size:18px; color:#eaf6ff; font-weight:700; }
+  .section .content { padding:14px; color:#dff3ff; font-size:15px; line-height:1.5; }
+
+  .list { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .hobby { min-width:120px; padding:10px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006)); border:1px solid rgba(255,255,255,0.02); }
+
+  /* edit fields */
+  .editable { outline:none; border-radius:8px; padding:8px; background:transparent; border:1px dashed rgba(255,255,255,0.02); color:inherit; }
+  .controls-row { display:flex; gap:8px; margin-top:10px; }
+
+  /* particle canvas */
+  canvas#bg { position:fixed; left:0; top:0; width:100%; height:100%; z-index:5; pointer-events:none; mix-blend-mode:screen; opacity:0.95; }
+
+  /* footer hints */
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; text-align:center; }
+
+  /* responsive */
+  @media (max-width:900px){
+    .wrap{flex-direction:column;padding:14px}
+    .left{width:100%}
+    .right{width:100%; padding:10px}
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="wrap">
+  <div class="left">
+    <div class="card profile-area">
+      <div class="avatar" id="avatar">
+        <!-- default placeholder image, replace 'profile.jpg' in same folder -->
+        <img id="avatarImg" src="nayaka.jpg" alt="Profile">
+      </div>
+      <div class="name" id="name">M. Nayaka Alfino</div>
+      <div class="role" id="role">Student • Futurist</div>
+      <div class="meta-row">
+        <div class="chip" id="location">Indonesia</div>
+        <div class="chip" id="status">Offline • Private</div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn" id="editBtn">Edit Profile</button>
+        <button class="ghost" id="exportBtn">Export (PNG)</button>
+      </div>
+
+      <div class="hint"> stay focused <strong>and dont</strong> distracted</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">Quick Links</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="ghost" onclick="scrollToSection('about')">About Me</button>
+        <button class="ghost" onclick="scrollToSection('hobbies')">Hobbies</button>
+        <button class="ghost" onclick="scrollToSection('study')">Tujuan Kuliah</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">Tips from nayaka</div>
+      <div class="muted" style="font-size:13px">
+        - jangan menyerah ingat tidak ada yang mustahil<br>
+        - jangan pernah mundur selesaikan apa yang kamu perbuat.(proud of you)
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <!-- ABOUT -->
+    <div class="card section" id="about">
+      <div class="head"><h2>About Me</h2></div>
+      <div class="content" id="aboutText">
+        Halo — aku suka hal-hal futuristik, ngoding, dan main game. Aku selalu penasaran dengan teknologi baru, UI keren, dan efek visual yang eye-catching. Di sini aku nyimpen preview video & caption buat dipamerin ke temen.
+      </div>
+      <div class="controls-row">
+        <button class="ghost" onclick="editField('aboutText')">Edit</button>
+      </div>
+    </div>
+
+    <!-- HOBBIES -->
+    <div class="card section" id="hobbies">
+      <div class="head"><h2>My Hobbies</h2></div>
+      <div class="content">
+        <div class="list" id="hobbyList">
+          <div class="hobby">Main Game</div>
+          <div class="hobby">Ngoding / Programming</div>
+          <div class="hobby">Desain & Efek</div>
+          <div class="hobby">Nonton Sci-fi</div>
+        </div>
+      </div>
+      <div class="controls-row">
+        <button class="ghost" onclick="addHobby()">Tambah Hobby</button>
+        <button class="ghost" onclick="clearHobbies()">Hapus Semua</button>
+      </div>
+    </div>
+
+    <!-- STUDY -->
+    <div class="card section" id="study">
+      <div class="head"><h2>Tujuan Kuliah</h2></div>
+      <div class="content" id="studyText">
+        Contoh: Ingin masuk jurusan Teknik Informatika — fokus ke machine learning & game-dev. (Ganti teks ini sesuai tujuanmu.)
+      </div>
+      <div class="controls-row">
+        <button class="ghost" onclick="editField('studyText')">Edit</button>
+      </div>
+    </div>
+
+    <!-- EXTRA: Prediksi / Quote -->
+    <div class="card section" id="quote">
+      <div class="head"><h2>Quote</h2></div>
+      <div class="content" id="quoteText">
+        "Di dunia IT, aku bukan cuma belajar teknologi — aku sedang menulis masa depanku satu baris kode demi satu.
+      </div>
+      <div class="controls-row">
+        <button class="ghost" onclick="editField('quoteText')">Edit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------------------
+   Basic inline edit + storage
+   --------------------------- */
+const defaults = {
+  name: 'M. Nayaka Alfino',
+  role: 'Student • Futurist',
+  location: 'Indonesia',
+  aboutText: 'Halo — aku suka hal-hal futuristik, ngoding, dan main game. Aku selalu penasaran dengan teknologi baru, UI keren, dan efek visual yang eye-catching. Di sini aku nyimpen preview video & caption buat dipamerin ke temen.',
+  studyText: 'Contoh: Ingin masuk jurusan Teknik Informatika — fokus ke machine learning & game-dev. (Ganti teks ini sesuai tujuanmu.)',
+  quoteText: '"Di dunia IT, aku bukan cuma belajar teknologi — aku sedang menulis masa depanku satu baris kode demi satu.',
+  hobbies: ['Main Game','Ngoding / Programming','Desain & Efek','Nonton Sci-fi'],
+  avatarSrc: 'nayaka.jpg' // file name to drop in same folder; fallback to hosted image if missing
+};
+
+function loadData(){
+  const data = JSON.parse(localStorage.getItem('futur_profile') || '{}');
+  return {...defaults, ...data};
+}
+
+function saveData(data){
+  localStorage.setItem('futur_profile', JSON.stringify(data));
+}
+
+function applyData(){
+  const d = loadData();
+  document.getElementById('name').textContent = d.name;
+  document.getElementById('role').textContent = d.role;
+  document.getElementById('location').textContent = d.location;
+  document.getElementById('aboutText').textContent = d.aboutText;
+  document.getElementById('studyText').textContent = d.studyText;
+  document.getElementById('quoteText').textContent = d.quoteText;
+
+  // avatar: try profile.jpg in same folder, fallback to placeholder
+  const img = document.getElementById('avatarImg');
+  // attempt to load local file by setting src to avatarSrc — if not found, error event will set fallback
+  img.src = d.avatarSrc || 'nayaka.jpg';
+  img.onerror = () => { img.src = 'nayaka.jpg'; };
+
+  // hobbies
+  const list = document.getElementById('hobbyList');
+  list.innerHTML = '';
+  d.hobbies.forEach(h=>{
+    const el = document.createElement('div');
+    el.className = 'hobby';
+    el.textContent = h;
+    list.appendChild(el);
+  });
+}
+
+applyData();
+
+/* Edit single field (text content) */
+function editField(id){
+  const el = document.getElementById(id);
+  const old = el.textContent;
+  const newVal = prompt('Edit teks:', old);
+  if (newVal === null) return;
+  el.textContent = newVal;
+  const d = loadData();
+  d[id] = newVal;
+  saveData(d);
+}
+
+/* Edit profile general */
+document.getElementById('editBtn').addEventListener('click', ()=>{
+  const d = loadData();
+  const name = prompt('Nama lengkap:', d.name) || d.name;
+  const role = prompt('Role / singkat:', d.role) || d.role;
+  const loc = prompt('Lokasi:', d.location) || d.location;
+  // avatar: let user type filename or URL
+  const avatar = prompt('nayaka.png:', d.avatarSrc) || d.avatarSrc;
+
+  d.name = name; d.role = role; d.location = loc; d.avatarSrc = avatar;
+  saveData(d);
+  applyData();
+});
+
+/* Hobbies */
+function addHobby(){
+  const t = prompt('Tambah hobby (singkat):','');
+  if (!t) return;
+  const d = loadData();
+  d.hobbies = d.hobbies || [];
+  d.hobbies.push(t);
+  saveData(d);
+  applyData();
+}
+function clearHobbies(){
+  if (!confirm('Hapus semua hobby?')) return;
+  const d = loadData();
+  d.hobbies = [];
+  saveData(d);
+  applyData();
+}
+
+/* Export: capture right column as PNG (simple) */
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  // render the visible area (right column) using html2canvas-like manual approach isn't available offline.
+  // We'll use SVG foreignObject trick to capture the full body — note: browser security may block local files for images.
+  try {
+    const width = document.documentElement.clientWidth;
+    const height = document.documentElement.clientHeight;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'>
+      <foreignObject width='100%' height='100%'>
+        ${new XMLSerializer().serializeToString(document.documentElement)}
+      </foreignObject>
+    </svg>`;
+    const blob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#06060b';
+      ctx.fillRect(0,0,width,height);
+      ctx.drawImage(img,0,0);
+      URL.revokeObjectURL(url);
+      c.toBlob((b)=>{
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'nayaka.png';
+        a.click();
+      }, 'nayaka/png');
+    };
+    img.src = url;
+  } catch (err) {
+    alert('Export gagal di browser ini. Kamu bisa screenshot atau pakai extension screen capture.');
+    console.error(err);
+  }
+});
+
+/* Scroll helper */
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ---------------------------
+   Particle background (neon)
+   --------------------------- */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', ()=>{ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const particles = [];
+for (let i=0;i<100;i++){
+  particles.push({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    vx: (Math.random()-0.5)*0.6,
+    vy: (Math.random()-0.5)*0.6,
+    r: 0.8 + Math.random()*2.8,
+    hue: 190 + Math.random()*140
+  });
+}
+
+function drawBG(){
+  ctx.clearRect(0,0,W,H);
+  // faint radial glows
+  for (let p of particles){
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < -50) p.x = W + 50;
+    if (p.x > W + 50) p.x = -50;
+    if (p.y < -50) p.y = H + 50;
+    if (p.y > H + 50) p.y = -50;
+
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r*12);
+    g.addColorStop(0, `rgba(120,80,255,0.12)`);
+    g.addColorStop(0.2, `rgba(0,245,255,0.08)`);
+    g.addColorStop(1, `rgba(10,10,20,0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r*12, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = `hsla(${p.hue},90%,60%,0.9)`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // subtle connecting lines
+  for (let i=0;i<particles.length;i++){
+    for (let j=i+1;j<particles.length;j++){
+      const a = particles[i], b = particles[j];
+      const dx = a.x-b.x, dy = a.y-b.y;
+      const d = Math.sqrt(dx*dx+dy*dy);
+      if (d < 140){
+        ctx.strokeStyle = `rgba(120,80,255,${1 - d/140})`;
+        ctx.lineWidth = 0.4;
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+/* small mouse parallax */
+window.addEventListener('mousemove', (e)=>{
+  const mx = (e.clientX - W/2) * 0.002;
+  const my = (e.clientY - H/2) * 0.002;
+  for (let p of particles){
+    p.x += mx * (p.r*0.6);
+    p.y += my * (p.r*0.6);
+  }
+});
+
+/* Keyboard shortcuts */
+window.addEventListener('keydown', (e)=>{
+  if (e.key === 'e') document.getElementById('editBtn').click();
+  if (e.key === 's') document.getElementById('exportBtn').click();
+});
+
+/* End of script */
+</script>
+</body>
+</html>
